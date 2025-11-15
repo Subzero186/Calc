@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concise Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'comic-sans', sans-serif; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100 p-4">
+
+    <div id="calculator" class="w-full max-w-xs bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Display Screen -->
+        <input 
+            type="text" id="display" value="0" disabled 
+            class="w-full h-20 text-4xl text-right p-4 bg-gray-800 text-white outline-none rounded-t-2xl" 
+        />
+
+        <!-- Buttons Grid (4 columns) -->
+        <div class="grid grid-cols-4 gap-1 p-2">
+            <!-- C, /, x -->
+            <button class="p-4 text-2xl font-semibold text-white bg-red-500 rounded-lg col-span-2 hover:bg-red-600" onclick="clearDisplay()">C</button>
+            <button class="p-4 text-2xl font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600" onclick="appendInput('/')">/</button>
+            <button class="p-4 text-2xl font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600" onclick="appendInput('*')">x</button>
+            
+            <!-- 7, 8, 9, - -->
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('7')">7</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('8')">8</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('9')">9</button>
+            <button class="p-4 text-2xl font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600" onclick="appendInput('-')">-</button>
+
+            <!-- 4, 5, 6, + -->
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('4')">4</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('5')">5</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('6')">6</button>
+            <button class="p-4 text-2xl font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600" onclick="appendInput('+')">+</button>
+
+            <!-- 1, 2, 3 -->
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('1')">1</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('2')">2</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('3')">3</button>
+
+            <!-- Equals (spans 2 rows) -->
+            <button class="p-4 text-2xl font-semibold text-white bg-green-500 rounded-lg row-span-2 flex items-center justify-center hover:bg-green-600" onclick="calculateResult()">=</button>
+
+            <!-- 0, . -->
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg col-span-2 hover:bg-gray-300" onclick="appendInput('0')">0</button>
+            <button class="p-4 text-2xl font-semibold bg-gray-200 rounded-lg hover:bg-gray-300" onclick="appendInput('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentExpression = '';
+
+        // 1. Clears the expression and resets the display.
+        function clearDisplay() {
+            currentExpression = ''; 
+            display.value = '0';
+        }
+
+        // 2. Adds the button's value to the expression and updates the display.
+        function appendInput(value) {
+            // If the expression is empty and the user types a number, start a new one
+            if (display.value === 'Error' || (currentExpression === '' && value.match(/[0-9.]/))) {
+                currentExpression = '';
+            }
+            
+            currentExpression += value;
+            display.value = currentExpression;
+        }
+
+        // 3. Solves the expression string.
+        function calculateResult() {
+            try {
+                // The most beginner-friendly part: 'eval()' solves the math string.
+                let result = eval(currentExpression);
+
+                // Format the result to limit decimal places.
+                if (result % 1 !== 0) {
+                    result = parseFloat(result.toFixed(8));
+                }
+                
+                display.value = result;
+
+                // Prepare for the next operation by making the result the new starting expression.
+                currentExpression = result.toString();
+
+            } catch (error) {
+                // Show 'Error' if the math string is invalid (e.g., "5++").
+                display.value = 'Error';
+                currentExpression = '';
+            }
+        }
+        
+        clearDisplay();
+    </script>
+</body>
+</html>
